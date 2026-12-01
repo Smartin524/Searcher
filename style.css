@@ -32,13 +32,10 @@ body {
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
-main { width: min(100%, 560px); display: grid; gap: 13px; }
-form {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  height: 60px;
-  padding: 0 20px;
+main {
+  width: min(100%, 560px);
+  display: grid;
+  overflow: hidden;
   border: 1px solid var(--surface-border);
   border-radius: 14px;
   background: var(--surface);
@@ -46,8 +43,15 @@ form {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
-form:hover { background: var(--surface-hover); }
-form:focus-within { border-color: var(--focus); background: var(--surface-hover); box-shadow: none; }
+form {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 60px;
+  padding: 0 20px;
+}
+form + form { border-top: 1px solid var(--border); }
+form:hover, form:focus-within { background: var(--surface-hover); }
 label { flex: 0 0 88px; font-size: 15px; font-weight: 600; cursor: text; border-right: 1px solid var(--border); line-height: 25px; }
 .baidu { color: #315efb; }
 .google-blue { color: #3284ff; }

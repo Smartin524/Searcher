@@ -1,14 +1,23 @@
 :root { --bookmark-hover: #2021240f; --bookmark-pressed: #2021241c; --bookmark-edge-shadow: 0 1px 0 #5269870a, 0 3px 8px #26334909; }
 #bookmarks-bar[hidden], #bookmark-more[hidden] { display: none; }
+#bookmarks-bar, .bookmark-menu {
+  background: var(--bar); color: var(--text);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
 #bookmarks-bar {
   position: fixed; inset: 0 0 auto; z-index: 10;
   box-shadow: var(--bookmark-edge-shadow);
-  height: 34px; padding: 2px 8px; display: flex; align-items: center;
-  background: var(--bar); color: var(--text);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  min-height: 34px; padding: 3px 8px; display: flex; align-items: center;
   font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-#bookmark-items { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; overflow: hidden; }
+#bookmark-items {
+  --item-height: 28px;
+  --row-gap: 2px;
+  display: flex; flex-wrap: wrap; align-content: start; gap: var(--row-gap) 2px;
+  max-height: calc(2 * var(--item-height) + var(--row-gap));
+  flex: 1; min-width: 0; overflow: hidden;
+}
+#bookmark-items > .bookmark-item { height: var(--item-height); }
 .bookmark-item, #bookmark-more {
   display: flex; align-items: center; gap: 6px; flex-shrink: 0;
   height: 28px; max-width: 180px; padding: 0 8px;
@@ -24,19 +33,18 @@
 .bookmark-item:focus-visible, #bookmark-more:focus-visible { outline: 2px solid #8ab4f8; outline-offset: -2px; }
 .bookmark-item[aria-disabled="true"] { opacity: .5; }
 #bookmark-items > .bookmark-item { border-radius: 999px; }
-#bookmark-more { width: 28px; height: 28px; margin-left: 4px; padding: 0; border-radius: 50%; justify-content: center; }
+#bookmark-more { align-self: flex-end; width: 28px; height: 28px; margin-left: 4px; padding: 0; border-radius: 50%; justify-content: center; }
 #bookmark-more svg { display: block; flex: 0 0 16px; }
 .bookmark-menu {
-  position: fixed; z-index: 20; width: max-content; min-width: 168px;
-  max-width: min(288px, calc(100vw - 8px)); max-height: min(300px, calc(100vh - 42px));
+  position: fixed; z-index: 20; width: max-content;
+  max-width: min(288px, calc(100vw - 8px)); max-height: calc(100vh - var(--menu-top-limit, 4px) - 4px);
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin;
   padding: 5px; border: 1px solid var(--border); border-radius: 10px;
-  background: var(--menu); color: var(--text);
   box-shadow: 0 5px 18px #00000026;
   font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 .bookmark-menu .bookmark-item { width: 100%; max-width: none; height: 30px; gap: 8px; }
-.bookmark-menu .bookmark-label { flex: 1; min-width: 0; }
+.bookmark-menu .bookmark-label { flex: 1 1 auto; min-width: 0; }
 .bookmark-chevron { margin-left: auto; padding-left: 3px; flex-shrink: 0; color: var(--muted); }
 .bookmark-empty { display: block; padding: 8px 12px; color: var(--muted); }
 @media (prefers-color-scheme: dark) {

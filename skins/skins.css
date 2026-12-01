@@ -1,0 +1,153 @@
+/* Skin color tokens. "classic" uses the defaults in style.css.
+   Each skin overrides the same tokens under :root[data-skin="<id>"]. */
+
+/* Christmas: a snowy blue morning, and a midnight-blue night in dark mode.
+   --xmas-* colors are read by skins/christmas.js. */
+:root[data-skin="christmas"] {
+  --background: #dbe8f5;
+  --text: #1d2b45;
+  --muted: #6d7d99;
+  --border: #cbd8e8;
+  --focus: #c23b32;
+  --surface: #ffffffc4;
+  --surface-hover: #ffffffe6;
+  --surface-border: #ffffffd9;
+  --menu: #f7faff;
+  --bar: #e4eef8d4;
+  --hover: #2f6b4f14;
+  --shadow: 0 6px 24px #1d2b4514, inset 0 1px 0 #ffffff99;
+  --glow-blue: transparent;
+  --glow-pearl: transparent;
+  --glow-corner: transparent;
+  --xmas-sky-top: #93b9c9;
+  --xmas-sky-mid: #dbe4de;
+  --xmas-alpine: #c6cfd2;
+  --xmas-alpine-snow: #ece7df;
+  --xmas-sky-bottom: #f8ddc6;
+  --xmas-stars: 0;
+  --xmas-star-color: #ffffff;
+  --xmas-moon: #fff3ca;
+  --xmas-moon-shade: #e2ebf5;
+  --xmas-moon-halo: #ffe9af58;
+  --xmas-snow: #ffffff;
+  --xmas-hill-far: #b4c8cd;
+  --xmas-hill: #d3e1e0;
+  --xmas-ground-top: #ffffff;
+  --xmas-ground: #eef3f9;
+  --xmas-tree-light: #2f7a55;
+  --xmas-tree-dark: #225c41;
+  --xmas-trunk: #7a4b2a;
+  --xmas-trunk-dark: #5c3820;
+  --xmas-star: #f2c230;
+  --xmas-light-1: #e0443e;
+  --xmas-light-2: #f5c638;
+  --xmas-light-3: #3f95e0;
+  --xmas-red: #d8403a;
+  --xmas-red-dark: #a52d28;
+  --xmas-white: #ffffff;
+  --xmas-skin: #f5cba7;
+  --xmas-gold: #e9b52c;
+  --xmas-deer: #9a6439;
+  --xmas-deer-dark: #6e4527;
+  --xmas-antler: #d8b384;
+  --xmas-nose: #ff3b30;
+  --xmas-eye: #262a35;
+  --xmas-wall: #a8693f;
+  --xmas-wall-dark: #87512d;
+  --xmas-roof: #b9372f;
+  --xmas-roof-dark: #962a24;
+  --xmas-window: #ffd36b;
+  --xmas-frame: #5a3420;
+  --xmas-door: #6e4127;
+  --xmas-brick: #a4533f;
+  --xmas-brick-dark: #7f3d2e;
+  --xmas-smoke: #c3cfdd;
+  --xmas-snowman: #ffffff;
+  --xmas-snowman-shade: #d3dfec;
+  --xmas-carrot: #f08a24;
+  --xmas-sack: #7a5532;
+  --xmas-stick: #6e4527;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="christmas"] {
+    --background: #121d32;
+    --text: #e8eefc;
+    --muted: #9fb0d0;
+    --border: #34497a;
+    --focus: #ff7a6e;
+    --surface: #172338d9;
+    --surface-hover: #21314be8;
+    --surface-border: #ffffff14;
+    --menu: #19263d;
+    --bar: #131f33e0;
+    --hover: #ff7a6e1f;
+    --shadow: 0 8px 24px #0a122633, inset 0 1px 0 #ffffff08;
+    --xmas-sky-top: #0c152a;
+    --xmas-sky-mid: #192a46;
+    --xmas-alpine: #293d58;
+    --xmas-alpine-snow: #364c65;
+    --xmas-sky-bottom: #233958;
+    --xmas-stars: 0.66;
+    --xmas-moon: #c4bfa9;
+    --xmas-moon-shade: #a29d8c;
+    --xmas-moon-halo: #e7dcbc22;
+    --xmas-white: #b4c1cf;
+    --xmas-snow: #a5b4c9;
+    --xmas-hill-far: #30455f;
+    --xmas-hill: #415973;
+    --xmas-ground-top: #8395ab;
+    --xmas-ground: #637991;
+    --xmas-tree-light: #3a8a62;
+    --xmas-tree-dark: #2a6a4a;
+    --xmas-window: #e4b85d;
+    --xmas-smoke: #8ea3c8;
+    --xmas-snowman: #afbccb;
+    --xmas-snowman-shade: #899bb0;
+  }
+}
+
+/* Animation layer shared by all skins. */
+.skin-canvas {
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%; pointer-events: none;
+}
+
+/* Skin picker. */
+#skin-button {
+  position: fixed; right: 16px; bottom: 16px; z-index: 10;
+  width: 32px; height: 32px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--muted); opacity: .85; cursor: default;
+  transition: opacity 120ms linear, background-color 80ms linear;
+}
+#skin-button:hover, #skin-button[aria-expanded="true"] { opacity: 1; background: var(--bookmark-hover); }
+#skin-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.skin-panel {
+  position: fixed; right: 16px; bottom: 54px; z-index: 20;
+  width: 200px; padding: 5px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--menu); color: var(--text);
+  box-shadow: 0 10px 28px #0000001f;
+  font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+}
+.skin-panel-title { padding: 6px 10px 4px; color: var(--muted); font-size: 12px; }
+.skin-option {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; height: 34px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: transparent;
+  color: inherit; font: inherit; text-align: left; cursor: default;
+}
+.skin-option:hover { background: var(--bookmark-hover); }
+.skin-swatch {
+  flex: 0 0 18px; height: 18px; border-radius: 5px;
+  background: linear-gradient(140deg, var(--a) 57%, var(--b) 58%);
+  box-shadow: inset 0 0 0 1px #0000001a;
+}
+.skin-check { margin-left: auto; color: var(--focus); visibility: hidden; }
+.skin-option[aria-checked="true"] .skin-check { visibility: visible; }
+.skin-today { margin-left: auto; color: var(--muted); font-size: 12px; }
+.skin-divider { height: 1px; margin: 5px 6px; background: var(--border); }
+@media (prefers-reduced-motion: reduce) {
+  #skin-button { transition: none; }
+}

@@ -66,7 +66,18 @@
   function showDrop(container, event, vertical) {
     marker.hidden = true;
     dropTarget = null;
-    const siblings = [...container.children].filter(el => nodeByElement.has(el));
+    let siblings = [...container.children].filter(el => nodeByElement.has(el));
+    if (!vertical && siblings.length) {
+      // Compare horizontal positions only within the row nearest the pointer.
+      const rowDistance = el => {
+        const rect = el.getBoundingClientRect();
+        return Math.abs(event.clientY - rect.top - rect.height / 2);
+      };
+      const nearest = Math.min(...siblings.map(rowDistance));
+      siblings = siblings.filter(el => rowDistance(el) === nearest);
+      const rowTop = siblings[0].offsetTop;
+      siblings = siblings.filter(el => el.offsetTop === rowTop);
+    }
     const coordinate = vertical ? event.clientY : event.clientX;
     const before = siblings.find(el => {
       const rect = el.getBoundingClientRect();
@@ -274,9 +285,10 @@
     menus.push({menu, anchor});
     anchor.setAttribute('aria-expanded', 'true');
     const rect = anchor.getBoundingClientRect();
+    const y = depth ? rect.top : bar.getBoundingClientRect().bottom + 3;
+    if (!depth) menu.style.setProperty('--menu-top-limit', y + 'px');
     const width = menu.offsetWidth;
     const x = depth ? (rect.right + width < innerWidth - 8 ? rect.right + 2 : rect.left - width - 2) : rect.left;
-    const y = depth ? rect.top : rect.bottom + 3;
     menu.style.left = `${Math.max(4, Math.min(x, innerWidth - width - 4))}px`;
     menu.style.top = `${Math.max(4, Math.min(y, innerHeight - menu.offsetHeight - 4))}px`;
     menu.addEventListener('scroll', () => { closeMenus(depth + 1); closeContextMenu(); });
@@ -303,11 +315,14 @@
     items.replaceChildren(...entries.map(node => makeItem(node)));
     more.hidden = true;
     overflow = [];
-    if (items.scrollWidth > items.clientWidth) {
+    if (items.scrollHeight > items.clientHeight) {
       more.hidden = false;
-      while (items.lastElementChild && items.scrollWidth > items.clientWidth) {
-        overflow.unshift(entries[items.children.length - 1]);
-        items.lastElementChild.remove();
+      const bottom = items.getBoundingClientRect().bottom;
+      const children = [...items.children];
+      const firstHidden = children.findIndex(el => el.getBoundingClientRect().bottom > bottom + 0.5);
+      if (firstHidden >= 0) {
+        overflow = entries.slice(firstHidden);
+        for (const el of children.slice(firstHidden)) el.remove();
       }
     }
     for (const [depth, state] of openPath.entries()) {
@@ -338,7 +353,7 @@
       items.textContent = '请重新加载扩展以启用书签栏';
     }
   }
-  // Right-click menu. Deleting uses chrome.bookmarks, so it changes Chrome's own bookmarks.
+  // Context menu actions operate on the original Chrome bookmark node.
   let contextMenu = null;
   function closeContextMenu() {
     contextMenu?.remove();
@@ -349,27 +364,40 @@
     contextMenu = document.createElement('div');
     contextMenu.className = 'bookmark-menu bookmark-context';
     contextMenu.setAttribute('role', 'menu');
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'bookmark-item bookmark-danger';
-    remove.setAttribute('role', 'menuitem');
-    remove.textContent = node.url ? '删除书签' : '删除文件夹';
-    if (node.unmodifiable || !node.parentId) {
-      remove.disabled = true;
-      remove.setAttribute('aria-disabled', 'true');
+    function addAction(label, onSelect) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'bookmark-item';
+      button.setAttribute('role', 'menuitem');
+      button.textContent = label;
+      button.disabled = Boolean(node.unmodifiable || !node.parentId || node.folderType);
+      button.addEventListener('click', () => {
+        closeContextMenu();
+        onSelect(node);
+      });
+      contextMenu.append(button);
+      return button;
     }
-    remove.addEventListener('click', () => {
-      closeContextMenu();
-      removeBookmark(node);
-    });
-    contextMenu.append(remove);
+    const rename = addAction('重命名', renameBookmark);
+    const remove = addAction(node.url ? '删除书签' : '删除文件夹', removeBookmark);
+    remove.classList.add('bookmark-danger');
     contextMenu.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.stopPropagation(); closeContextMenu(); element.focus(); }
     });
     document.body.append(contextMenu);
     contextMenu.style.left = `${Math.max(4, Math.min(x, innerWidth - contextMenu.offsetWidth - 4))}px`;
     contextMenu.style.top = `${Math.max(4, Math.min(y, innerHeight - contextMenu.offsetHeight - 4))}px`;
-    remove.focus();
+    rename.focus();
+  }
+  async function renameBookmark(node) {
+    const title = window.prompt(node.url ? '重命名书签' : '重命名文件夹', node.title);
+    if (title === null || title === node.title) return;
+    try {
+      await api.update(node.id, { title });
+    } catch (error) {
+      console.warn('重命名失败', error);
+      showNotice('未能重命名，请重试');
+    }
   }
   async function restoreBookmark(node, parentId, index) {
     const siblings = await api.getChildren(parentId);

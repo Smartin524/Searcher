@@ -7,9 +7,12 @@
   <title>Searcher</title>
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.2.1">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="skins/skins.css">
+  <script src="skins/index.js"></script>
   <script src="search.js" defer></script>
   <link rel="stylesheet" href="bookmarks.css">
   <script src="bookmarks.js" defer></script>
+  <script src="skins/picker.js" defer></script>
 </head>
 <body>
   <nav id="bookmarks-bar" aria-label="书签栏" hidden>
@@ -19,20 +22,20 @@
   <main aria-label="搜索">
     <form action="https://www.xiaohongshu.com/search_result" method="get" role="search" aria-label="小红书搜索" autocomplete="off">
       <label for="xiaohongshu" class="xiaohongshu">小红书</label>
-      <input id="xiaohongshu" name="keyword" type="search" placeholder="搜索小红书" aria-label="搜索小红书" required spellcheck="false">
+      <input id="xiaohongshu" name="keyword" type="search" placeholder="搜索小红书" aria-label="搜索小红书" spellcheck="false">
       <input type="hidden" name="source" value="web_search_result_notes">
     </form>
     <form action="https://search.bilibili.com/all" method="get" role="search" aria-label="哔哩哔哩搜索" autocomplete="off">
       <label for="bilibili" class="bilibili">bilibili</label>
-      <input id="bilibili" name="keyword" type="search" placeholder="搜索哔哩哔哩" aria-label="搜索哔哩哔哩" required spellcheck="false">
+      <input id="bilibili" name="keyword" type="search" placeholder="搜索哔哩哔哩" aria-label="搜索哔哩哔哩" spellcheck="false">
     </form>
     <form action="https://www.baidu.com/s" method="get" role="search" aria-label="百度搜索" autocomplete="off">
       <label for="baidu" class="baidu">百度</label>
-      <input id="baidu" name="wd" type="search" placeholder="搜索百度" aria-label="搜索百度" required spellcheck="false">
+      <input id="baidu" name="wd" type="search" placeholder="搜索百度" aria-label="搜索百度" spellcheck="false">
     </form>
     <form action="https://www.google.com/search" method="get" role="search" aria-label="Google 搜索" autocomplete="off">
       <label for="google" class="google" aria-label="Google"><span class="google-blue">G</span><span class="google-red">o</span><span class="google-yellow">o</span><span class="google-blue">g</span><span class="google-green">l</span><span class="google-red">e</span></label>
-      <input id="google" name="q" type="search" placeholder="搜索 Google" aria-label="搜索 Google" required spellcheck="false">
+      <input id="google" name="q" type="search" placeholder="搜索 Google" aria-label="搜索 Google" spellcheck="false">
     </form>
   </main>
 </body>
